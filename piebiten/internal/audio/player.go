@@ -54,7 +54,7 @@ type channel struct {
 }
 
 func (c *channel) nextSample() (float64, bool) {
-	if !c.active || c.sampleData == nil || c.volume <= 0 {
+	if !c.active || c.sampleData == nil {
 		return 0, false
 	}
 
@@ -75,7 +75,12 @@ func (c *channel) nextSample() (float64, bool) {
 	// Advance position
 	c.position += (float64(c.sampleRate) / CtxSampleRate) * c.pitch
 
-	// Apply volume
+	// Volume changes only the audible amplitude. Playback position and
+	// loop/end transitions must keep advancing while the channel is muted.
+	if c.volume <= 0 {
+		return 0, true
+	}
+
 	sample *= c.volume
 
 	return sample, true
