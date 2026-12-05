@@ -113,41 +113,83 @@ func (g *EbitenGame) Update() error {
 			pi.Init()
 		}
 		piloop.Target().Publish(piloop.EventInit)
+		if g.stopped {
+			return ebiten.Termination
+		}
 	}
 	g.started = true
 
 	if g.ebitenFrame%(ebitenTPS/pi.TPS()) == 0 {
 		if !g.paused {
 			piloop.Target().Publish(piloop.EventFrameStart)
+			if g.stopped {
+				return ebiten.Termination
+			}
 		}
 		piloop.DebugTarget().Publish(piloop.EventFrameStart)
+		if g.stopped {
+			return ebiten.Termination
+		}
 	}
 
 	g.inputBackend.Update()
+	if g.stopped {
+		return ebiten.Termination
+	}
 
 	if g.ebitenFrame%(ebitenTPS/pi.TPS()) == (ebitenTPS/pi.TPS())-1 {
 		if !g.paused {
 			pi.Update()
+			if g.stopped {
+				return ebiten.Termination
+			}
 			piloop.Target().Publish(piloop.EventUpdate)
+			if g.stopped {
+				return ebiten.Termination
+			}
 		}
 		piloop.DebugTarget().Publish(piloop.EventUpdate)
+		if g.stopped {
+			return ebiten.Termination
+		}
 
 		if !g.paused {
 			piloop.Target().Publish(piloop.EventLateUpdate)
+			if g.stopped {
+				return ebiten.Termination
+			}
 		}
 		piloop.DebugTarget().Publish(piloop.EventLateUpdate)
+		if g.stopped {
+			return ebiten.Termination
+		}
 
 		if !g.skipNextDraw {
 			if !g.paused {
 				pi.Draw()
+				if g.stopped {
+					return ebiten.Termination
+				}
 				piloop.Target().Publish(piloop.EventDraw)
+				if g.stopped {
+					return ebiten.Termination
+				}
 			}
 			piloop.DebugTarget().Publish(piloop.EventDraw)
+			if g.stopped {
+				return ebiten.Termination
+			}
 
 			if !g.paused {
 				piloop.Target().Publish(piloop.EventLateDraw)
+				if g.stopped {
+					return ebiten.Termination
+				}
 			}
 			piloop.DebugTarget().Publish(piloop.EventLateDraw)
+			if g.stopped {
+				return ebiten.Termination
+			}
 
 			g.dirty = true
 		} else {

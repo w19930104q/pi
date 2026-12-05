@@ -17,12 +17,16 @@ func DebugTarget() pievent.Target[Event] {
 	return debugTarget
 }
 
-// Stop stops the game loop.
+// Stop stops the game loop. Only the first call publishes EventStop.
 func Stop() {
-	Target().Publish(EventStop)
+	if !stopped {
+		stopped = true
+		Target().Publish(EventStop)
+	}
 }
 
 var (
 	target      = pievent.NewTarget[Event]()
 	debugTarget = pievent.NewTarget[Event]()
+	stopped     bool
 )
